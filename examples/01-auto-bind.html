@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Rive Data Binding: autoBind and set a number property</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;font-family:system-ui,sans-serif;background:#f4f1ea}canvas{width:360px;height:360px}</style>
+</head>
+<body>
+<div>
+  <canvas id="canvas" width="720" height="720"></canvas>
+  <p>
+    <button onclick="setMood(0)">idle</button>
+    <button onclick="setMood(1)">happy</button>
+    <button onclick="setMood(2)">wave</button>
+    <button onclick="setMood(3)">thinking</button>
+  </p>
+</div>
+<script src="https://unpkg.com/@rive-app/canvas@2.59.0"></script>
+<script>
+  // autoBind: true creates the artboard's default view model instance and binds it
+  // to the state machine for you. The instance is then on r.viewModelInstance.
+  const r = new rive.Rive({
+    src: "../characters/kiko.riv",
+    canvas: document.getElementById("canvas"),
+    stateMachines: "CharacterViewModelMachine",
+    autoBind: true,
+    autoplay: true,
+    onLoad: () => r.resizeDrawingSurfaceToCanvas(),
+  });
+
+  function setMood(n) {
+    // number("mood") returns the property; assigning .value updates the animation.
+    r.viewModelInstance.number("mood").value = n;
+  }
+</script>
+</body>
+</html>

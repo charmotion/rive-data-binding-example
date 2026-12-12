@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The same character with classic state machine inputs (no Data Binding)</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;font-family:system-ui,sans-serif;background:#f4f1ea}canvas{width:360px;height:360px}</style>
+</head>
+<body>
+<div>
+  <canvas id="canvas" width="720" height="720"></canvas>
+  <p>
+    <button onclick="setMood(0)">idle</button>
+    <button onclick="setMood(1)">happy</button>
+    <button onclick="setMood(3)">thinking</button>
+    <button onclick="setMood(4)">sad</button>
+  </p>
+</div>
+<script src="https://unpkg.com/@rive-app/canvas@2.59.0"></script>
+<script>
+  // For comparison: the file also has CharacterStateMachine, which takes the same
+  // values as classic inputs. Use this on runtimes without Data Binding support.
+  const machine = "CharacterStateMachine";
+  const r = new rive.Rive({
+    src: "../characters/kiko.riv",
+    canvas: document.getElementById("canvas"),
+    stateMachines: machine,
+    autoplay: true,
+    onLoad: () => r.resizeDrawingSurfaceToCanvas(),
+  });
+
+  function setMood(n) {
+    const input = r.stateMachineInputs(machine).find((i) => i.name === "mood");
+    input.value = n;
+  }
+</script>
+</body>
+</html>

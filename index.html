@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Rive Data Binding example: control a character with a view model | JavaScript</title>
+<meta name="description" content="A working Rive Data Binding example in plain JavaScript: bind a view model instance, set number and boolean properties, listen to changes with on(). Three free characters with 10 moods.">
+<link rel="canonical" href="https://charmotion.github.io/rive-data-binding-example/">
+<style>
+  :root { --ink: #1d1d22; --muted: #6b6b73; --paper: #f4f1ea; --card: #fffdf8; --line: #e4dfd4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 44px 20px 64px; }
+  h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h2 { font-size: 20px; margin: 40px 0 12px; }
+  p.lede { color: var(--muted); max-width: 700px; margin: 0 0 28px; }
+  .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .label { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 14px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  code, pre { font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background: #1d1d22; color: #f4f1ea; padding: 16px; border-radius: 14px; overflow: auto; margin: 0; }
+  #log { height: 120px; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: 12px/1.5 ui-monospace, monospace; color: var(--muted); white-space: pre; }
+  ul.ex { padding-left: 18px; }
+  ul.ex li { margin: 4px 0; }
+  a { color: var(--ink); }
+  footer { margin-top: 44px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rive Data Binding example</h1>
+  <p class="lede">Control a Rive character from JavaScript with a view model instead of state machine inputs. The buttons below set two view model properties, <code>mood</code> (number) and <code>accents</code> (boolean), and the log shows the change events coming back.</p>
+
+  <div class="demo">
+    <div class="card">
+      <canvas id="canvas" width="900" height="900" aria-label="Animated character"></canvas>
+    </div>
+    <div class="card">
+      <p class="label">Character (a different .riv, same view model)</p>
+      <div class="row" id="chars">
+        <button data-char="kiko" aria-pressed="true">Kiko</button>
+        <button data-char="owly" aria-pressed="false">Owly</button>
+        <button data-char="gummo" aria-pressed="false">Gummo</button>
+      </div>
+      <p class="label"><code>vmi.number("mood").value = n</code></p>
+      <div class="row" id="moods"></div>
+      <p class="label"><code>vmi.boolean("accents").value</code></p>
+      <div class="row"><button id="accents" aria-pressed="true">accents: true</button></div>
+      <p class="label">Change events from <code>property.on()</code></p>
+      <div id="log"></div>
+    </div>
+  </div>
+
+  <h2>The code behind the demo</h2>
+<pre><code>const r = new rive.Rive({
+  src: "characters/kiko.riv",
+  canvas: document.getElementById("canvas"),
+  stateMachines: "CharacterViewModelMachine",
+  autoBind: true,              // bind the default view model instance
+  autoplay: true,
+  onLoad: () =&gt; {
+    r.resizeDrawingSurfaceToCanvas();
+    const vmi = r.viewModelInstance;
+    vmi.number("mood").on((value) =&gt; console.log("mood", value));
+  },
+});
+
+// later, from your app's events:
+r.viewModelInstance.number("mood").value = 3;      // thinking
+r.viewModelInstance.boolean("accents").value = false;</code></pre>
+
+  <h2>The view model in these files</h2>
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Values</th></tr>
+    <tr><td><code>mood</code></td><td>number</td><td>0 idle, 1 happy, 2 wave, 3 thinking, 4 sad, 5 loading, 6 listening, 7 talking, 8 sleeping, 9 attention</td></tr>
+    <tr><td><code>accents</code></td><td>boolean</td><td>Shows small extras (Z z z, thinking dots, "!", sparkles). Default true.</td></tr>
+  </table>
+  <p>View model name: <code>Character</code>. State machine: <code>CharacterViewModelMachine</code>. The same files also have <code>CharacterStateMachine</code> with classic inputs of the same names.</p>
+
+  <h2>Smaller examples</h2>
+  <ul class="ex">
+    <li><a href="examples/01-auto-bind.html">01 autoBind and set a number</a></li>
+    <li><a href="examples/02-manual-instance.html">02 Find a view model by name, create an instance, bind it</a></li>
+    <li><a href="examples/03-listen-to-changes.html">03 Listen to property changes with on()</a></li>
+    <li><a href="examples/04-state-machine-inputs.html">04 The same thing with classic state machine inputs</a></li>
+  </ul>
+
+  <footer>
+    Source on <a href="https://github.com/charmotion/rive-data-binding-example">GitHub</a>. Code MIT, characters CC BY 4.0.
+    Characters made with <a href="https://charmotion.app">Charmotion</a>, which turns your own character image into a Rive file like these.
+    Not affiliated with Rive.
+  </footer>
+</main>
+
+<script src="https://unpkg.com/@rive-app/canvas@2.59.0"></script>
+<script>
+  const MOODS = ["idle", "happy", "wave", "thinking", "sad", "loading", "listening", "talking", "sleeping", "attention"];
+  const canvas = document.getElementById("canvas");
+  const logEl = document.getElementById("log");
+  const accentsBtn = document.getElementById("accents");
+  let r = null;
+  let mood = 0;
+  let accents = true;
+
+  const log = (msg) => { logEl.textContent = msg + "\n" + logEl.textContent; };
+
+  document.getElementById("moods").innerHTML = MOODS
+    .map((m, i) => `<button data-mood="${i}" aria-pressed="${i === 0}">${i} ${m}</button>`).join("");
+
+  function press(groupSel, attr, value) {
+    document.querySelectorAll(`${groupSel} button`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === String(value))));
+  }
+
+  function load(name) {
+    if (r) r.cleanup();
+    r = new rive.Rive({
+      src: `characters/${name}.riv`,
+      canvas,
+      stateMachines: "CharacterViewModelMachine",
+      autoBind: true,
+      autoplay: true,
+      onLoad: () => {
+        r.resizeDrawingSurfaceToCanvas();
+        const vmi = r.viewModelInstance;
+        vmi.number("mood").on((value) => log(`${name}: mood -> ${value} (${MOODS[value]})`));
+        vmi.boolean("accents").on((value) => log(`${name}: accents -> ${value}`));
+        // carry the current choice over to the new character
+        vmi.number("mood").value = mood;
+        vmi.boolean("accents").value = accents;
+        log(`${name}.riv loaded, view model "${vmi.viewModelName}"`);
+      },
+    });
+  }
+
+  document.getElementById("chars").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    press("#chars", "char", b.dataset.char);
+    load(b.dataset.char);
+  });
+  document.getElementById("moods").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    mood = Number(b.dataset.mood);
+    press("#moods", "mood", mood);
+    r?.viewModelInstance?.number("mood") && (r.viewModelInstance.number("mood").value = mood);
+  });
+  accentsBtn.addEventListener("click", () => {
+    accents = !accents;
+    accentsBtn.textContent = `accents: ${accents}`;
+    accentsBtn.setAttribute("aria-pressed", String(accents));
+    if (r?.viewModelInstance) r.viewModelInstance.boolean("accents").value = accents;
+  });
+  window.addEventListener("resize", () => r?.resizeDrawingSurfaceToCanvas());
+
+  load("kiko");
+</script>
+</body>
+</html>

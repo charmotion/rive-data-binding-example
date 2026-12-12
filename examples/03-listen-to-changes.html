@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Rive Data Binding: listen to property changes with on()</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;font-family:system-ui,sans-serif;background:#f4f1ea}canvas{width:360px;height:360px}#log{background:#fff;padding:12px;border-radius:8px;height:140px;overflow:auto;font:13px ui-monospace,monospace}</style>
+</head>
+<body>
+<div>
+  <canvas id="canvas" width="720" height="720"></canvas>
+  <p>
+    <button onclick="setMood(5)">loading</button>
+    <button onclick="setMood(1)">happy</button>
+    <button onclick="setMood(8)">sleeping</button>
+  </p>
+  <div id="log"></div>
+</div>
+<script src="https://unpkg.com/@rive-app/canvas@2.59.0"></script>
+<script>
+  const log = (msg) => {
+    const el = document.getElementById("log");
+    el.textContent = new Date().toLocaleTimeString() + "  " + msg + "\n" + el.textContent;
+  };
+
+  const r = new rive.Rive({
+    src: "../characters/kiko.riv",
+    canvas: document.getElementById("canvas"),
+    stateMachines: "CharacterViewModelMachine",
+    autoBind: true,
+    autoplay: true,
+    onLoad: () => {
+      r.resizeDrawingSurfaceToCanvas();
+      // on() fires whenever the value changes, whether your code changed it or
+      // the state machine did (for example a listener or a converter in the file).
+      r.viewModelInstance.number("mood").on((value) => log("mood is now " + value));
+      r.viewModelInstance.boolean("accents").on((value) => log("accents is now " + value));
+    },
+  });
+
+  function setMood(n) {
+    r.viewModelInstance.number("mood").value = n;
+  }
+
+  // Remove listeners when you are done: property.off(callback), or off() for all.
+  window.addEventListener("pagehide", () => r.cleanup());
+</script>
+</body>
+</html>

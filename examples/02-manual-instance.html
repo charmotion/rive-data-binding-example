@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Rive Data Binding: create a view model instance by name and bind it</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;font-family:system-ui,sans-serif;background:#f4f1ea}canvas{width:360px;height:360px}pre{background:#fff;padding:12px;border-radius:8px}</style>
+</head>
+<body>
+<div>
+  <canvas id="canvas" width="720" height="720"></canvas>
+  <p>
+    <button onclick="mood.value = 1">happy</button>
+    <button onclick="mood.value = 4">sad</button>
+    <button onclick="accents.value = !accents.value">toggle accents</button>
+  </p>
+  <pre id="props"></pre>
+</div>
+<script src="https://unpkg.com/@rive-app/canvas@2.59.0"></script>
+<script>
+  let mood, accents;
+
+  // autoBind is off: we pick the view model and the instance ourselves.
+  const r = new rive.Rive({
+    src: "../characters/kiko.riv",
+    canvas: document.getElementById("canvas"),
+    stateMachines: "CharacterViewModelMachine",
+    autoplay: true,
+    onLoad: () => {
+      r.resizeDrawingSurfaceToCanvas();
+
+      // 1. Find the view model by the name it has in the Rive editor.
+      const vm = r.viewModelByName("Character");
+
+      // 2. List what it exposes (handy when you get a .riv from someone else).
+      document.getElementById("props").textContent =
+        "View model: " + vm.name + "\n" +
+        vm.properties.map((p) => "  " + p.name + ": " + p.type).join("\n");
+
+      // 3. Make an instance. instance() is a fresh blank instance;
+      //    defaultInstance() and instanceByName(name) use instances saved in the file.
+      const vmi = vm.instance();
+
+      // 4. Bind it. From now on the state machine reads its values from vmi.
+      r.bindViewModelInstance(vmi);
+
+      mood = vmi.number("mood");
+      accents = vmi.boolean("accents");
+      accents.value = true; // a fresh instance starts at its zero values
+      mood.value = 2; // wave hello
+    },
+  });
+</script>
+</body>
+</html>
