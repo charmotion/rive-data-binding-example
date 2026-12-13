@@ -12,7 +12,7 @@ A working example of **Rive Data Binding** on the web: control a Rive character 
 const r = new rive.Rive({
   src: "characters/kiko.riv",
   canvas: document.getElementById("canvas"),
-  stateMachines: "CharacterViewModelMachine",
+  stateMachine: "CharacterViewModelMachine",
   autoBind: true,   // creates and binds the default view model instance
   autoplay: true,
   onLoad: () => r.resizeDrawingSurfaceToCanvas(),

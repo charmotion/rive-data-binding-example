@@ -63,7 +63,7 @@
 <pre><code>const r = new rive.Rive({
   src: "characters/kiko.riv",
   canvas: document.getElementById("canvas"),
-  stateMachines: "CharacterViewModelMachine",
+  stateMachine: "CharacterViewModelMachine",
   autoBind: true,              // bind the default view model instance
   autoplay: true,
   onLoad: () =&gt; {
@@ -124,7 +124,7 @@ r.viewModelInstance.boolean("accents").value = false;</code></pre>
     r = new rive.Rive({
       src: `characters/${name}.riv`,
       canvas,
-      stateMachines: "CharacterViewModelMachine",
+      stateMachine: "CharacterViewModelMachine",
       autoBind: true,
       autoplay: true,
       onLoad: () => {
